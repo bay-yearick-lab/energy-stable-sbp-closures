@@ -3,7 +3,7 @@
 Usage: python tools/make_readme_assets.py [repo-root]
 
 Every number is read from code/results/*.json, except the hero spectra, which are
-computed here from the operators in code/ (two 80 x 80 eigenvalue problems).
+computed here from the operators in code/ (two small eigenvalue problems).
 Nothing is typed in by hand. Fonts are vendored in tools/fonts (SIL OFL).
 Curated paper figures (assets/paper_*.png) are copied from figures/*.png when
 the drivers in code/ have been run; missing figures are skipped.
@@ -63,59 +63,80 @@ def save(fig, name):
 sys.path.insert(0, str(SRC / "code"))
 import boundary_spline_analysis as ba  # noqa: E402
 
-
-def acoustic_spectrum(kind, q=6, npts=41):
-    """Eigenvalues of the closed-box acoustic operator on [p; u_interior]
-    (same construction as code/s6_wall_longtime_cliff.py)."""
-    d = ba.build_operator(kind, q, npts).matrix
-    A = np.block([[np.zeros((npts, npts)), -d[:, 1:-1]], [-d[1:-1, :], np.zeros((npts - 2, npts - 2))]])
-    return np.linalg.eigvals(A)
+Q, NPTS = 6, 41
 
 
-ev_E, ev_B = acoustic_spectrum("E"), acoustic_spectrum("I")   # explicit closure, BMG
+def advection_spectrum(kind):
+    """Eigenvalues of u_t + u_x = 0 on [0, 1] with inflow at x = 0.
 
-W, H = 8.0, 2.8
-fig = plt.figure(figsize=(W, H))
+    SBP operators (BMG here) impose the inflow weakly with the upwind SAT
+    penalty, A = -D - H^{-1} e_0 e_0^T, so that d/dt ||u||_H^2 = -u_0^2 - u_N^2 <= 0.
+    Closures without a norm (the explicit family) impose it strongly by
+    dropping the inflow row and column, A = -D[1:, 1:].
+    """
+    o = ba.build_operator(kind, Q, NPTS)
+    D = o.matrix
+    H = getattr(o, "metric", None)
+    if H is None:
+        return np.linalg.eigvals(-D[1:, 1:])
+    H = np.diag(H) if np.ndim(H) == 1 else H
+    e0 = np.zeros(NPTS); e0[0] = 1.0
+    return np.linalg.eigvals(-D - np.linalg.solve(H, np.outer(e0, e0)))
+
+
+ev_E, ev_B = advection_spectrum("E"), advection_spectrum("I")
+
+W, H_ = 8.0, 2.8
+fig = plt.figure(figsize=(W, H_))
 fig.patch.set_facecolor(NAVY)
-t = fig.add_axes([0, 0, 1, 1]); t.axis("off"); t.set_xlim(0, W); t.set_ylim(0, H)
+t = fig.add_axes([0, 0, 1, 1]); t.axis("off"); t.set_xlim(0, W); t.set_ylim(0, H_)
 t.text(0.42, 2.18, "Energy-stable", color=CHALK, fontsize=21, family=SERIF, fontweight="bold")
 t.text(0.42, 1.80, "SBP wall closures", color=CHALK, fontsize=21, family=SERIF, fontweight="bold")
 t.text(0.42, 1.42, "High-order B-spline summation-by-parts operators\nfor bounded CFD and thermal-fluid problems",
        color="#B9C0CF", fontsize=8.6, va="top", linespacing=1.45)
 t.text(0.42, 0.30, "Yong Yi Bay  and  Kathleen A. Yearick", color="#7D879C", fontsize=7.6)
 
-ax = fig.add_axes([0.445, 0.12, 0.525, 0.78]); ax.set_facecolor(NAVY); ax.grid(False)
+# Spectrum, rotated 90 degrees: frequency Im(lambda) runs left to right and the
+# decay rate -Re(lambda) points up, so decaying modes sit above the line and
+# growing modes fall below it.
+YMAX, YMIN = 33.0, -17.5
+ax = fig.add_axes([0.47, 0.15, 0.51, 0.74]); ax.set_facecolor(NAVY); ax.grid(False)
 for s in ax.spines.values(): s.set_visible(False)
 ax.set_xticks([]); ax.set_yticks([])
-IM, GAP, RES_SCALE = 265, 1.25, 0.019          # Re(lambda) drawn enlarged; stated in the footnote
-ax.set_xlim(-IM, IM); ax.set_ylim(-0.66, GAP + 0.52)
+ax.set_xlim(-100, 128); ax.set_ylim(YMIN, YMAX)
+ax.axhspan(YMIN, 0, color=EMBER, alpha=0.07, lw=0, zorder=0)
+ax.axhline(0, color="#3A4566", lw=0.9, zorder=1)
+ax.text(127, -2.0, "growth " + r"$\downarrow$", color="#E8826F", fontsize=7.0, ha="right", va="top")
+ax.text(127, 2.0, "decay " + r"$\uparrow$", color="#9AA3B6", fontsize=7.0, ha="right", va="bottom")
 
+# BMG: a smooth arc of decaying modes (the guide line only joins neighbours)
+fb, db = ev_B.imag, -ev_B.real
+inside = db <= YMAX
+order = np.argsort(fb[inside])
+ax.plot(fb[inside][order], db[inside][order], color=CHALK, lw=0.6, alpha=0.35, zorder=2)
+ax.scatter(fb[inside], db[inside], s=13, color=CHALK, edgecolor=NAVY, lw=0.5, zorder=4)
+n_above = int((~inside).sum())
+if n_above:
+    ax.annotate("", xy=(0, YMAX - 0.3), xytext=(0, YMAX - 5.5),
+                arrowprops=dict(arrowstyle="-|>", color=CHALK, lw=0.7, mutation_scale=6))
+    ax.text(2.5, YMAX - 2.6, f"{n_above} more at decay rate {db[~inside].min():.0f}",
+            color="#B9C0CF", fontsize=6.6, va="center")
 
-def strip(y, ev, tick, label, sub, sub_col, growth=False):
-    re, im = ev.real, ev.imag
-    ax.axhspan(y + 0.005, y + 0.30, color=EMBER, alpha=0.06, lw=0, zorder=0)
-    ax.axhline(y, color="#2A3350", lw=0.9, zorder=1)
-    on = np.abs(re) < 1e-6
-    ax.vlines(im[on], y - 0.075, y + 0.075, color=tick, lw=0.75, zorder=3)
-    if (~on).any():
-        top = y + re[~on] * RES_SCALE
-        ax.vlines(im[~on], y, top, color=EMBER, lw=0.8, zorder=2)
-        ax.scatter(im[~on], top, s=18, color=EMBER, zorder=4, edgecolor=NAVY, lw=0.6)
-    ax.text(-IM, y + 0.36, label, color=CHALK, fontsize=7.6, fontweight="bold", va="bottom")
-    ax.text(-IM, y - 0.31, sub, color=sub_col, fontsize=6.6, va="top")
-    if growth:
-        ax.text(IM, y + 0.27, f"Re {LAM} > 0: growth", color="#A0584C", fontsize=5.8, ha="right", va="top")
+# Explicit closure: grey where it decays, ember where it grows
+fe, de = ev_E.imag, -ev_E.real
+grow = de < 0
+ax.scatter(fe[~grow], de[~grow], s=9, facecolor="none", edgecolor="#7D879C", lw=0.6, zorder=3)
+ax.scatter(fe[grow], de[grow], s=15, color=EMBER, edgecolor=NAVY, lw=0.5, zorder=5)
 
-
-emax, n_off = ev_E.real.max(), int((ev_E.real > 1e-6).sum() + (ev_E.real < -1e-6).sum())
-strip(GAP, ev_E, "#7D879C", "Standard explicit sixth-order closure",
-      f"{n_off} eigenvalues leave the axis (max Re {LAM} = +{emax:.1f}): energy grows like $e^{{{emax:.0f}t}}$",
-      "#E89384", growth=True)
-strip(0.0, ev_B, CHALK, "B-spline SBP closure (BMG), same order and grid",
-      f"all {ev_B.size} eigenvalues on the imaginary axis (max |Re {LAM}| = {np.abs(ev_B.real).max():.0e}, "
-      "round-off): energy is conserved", "#B9C0CF")
-ax.text(IM, -0.60, f"Eigenvalues {LAM} of closed-box acoustics, q = 6, N = 41.  Im {LAM} runs left to right; "
-        f"Re {LAM} not to scale.", color="#7D879C", fontsize=5.4, ha="right", va="center")
+ax.text(-99, 30.5, "B-spline SBP closure (BMG)", color=CHALK, fontsize=8.2, fontweight="bold", va="top")
+ax.text(-99, 26.4, f"all {ev_B.size} eigenvalues decay", color="#B9C0CF", fontsize=7.2, va="top")
+ax.text(-99, -10.0, "Non-SBP explicit closure", color="#E89384", fontsize=8.2, fontweight="bold", va="top")
+ax.text(-99, -13.9, f"{int(grow.sum())} of {ev_E.size} eigenvalues grow, the fastest at rate {ev_E.real.max():.1f}",
+        color="#E89384", fontsize=7.2, va="top")
+fig.text(0.97, 0.075, f"Eigenvalues of $u_t + u_x = 0$ on [0, 1], inflow at x = 0, N = {NPTS} points, sixth order. "
+         "Frequency left to right, decay rate up; axes not to scale.", color="#9AA3B6", fontsize=6.0, ha="right")
+fig.text(0.97, 0.03, "BMG imposes the inflow weakly (SBP-SAT); the explicit closure (one-sided sixth-order rows) "
+         "imposes it strongly.", color="#9AA3B6", fontsize=6.0, ha="right")
 fig.savefig(OUT / "hero.png", dpi=200, facecolor=NAVY); plt.close(fig); print("wrote hero.png")
 
 # ============================================================== card: long-time stability
