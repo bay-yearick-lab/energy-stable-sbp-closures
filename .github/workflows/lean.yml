@@ -1,4 +1,4 @@
-name: lean
+name: Lean proofs
 
 on:
   push:
