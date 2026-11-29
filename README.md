@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/hero.png" alt="energy-stable-sbp-closures: B-spline summation-by-parts wall closures, vorticity field of an analytic Navier-Stokes wake" width="100%">
+  <img src="assets/hero.png" alt="Energy-stable SBP wall closures: eigenvalues of a standard explicit sixth-order closure leave the imaginary axis, while every eigenvalue of the B-spline SBP closure stays on it" width="100%">
 </p>
 
 # energy-stable-sbp-closures
@@ -32,17 +32,17 @@ A physical wall removes the mirror neighbour of every centred stencil, which is 
 | Inf-sup sweep with matrix-free LOBPCG (p = 2 to 8, up to 513 basis functions per direction) | 112 cells, every cell within 1.5e-6 of its limit π or π√2; relative eigen-residual ≤ 2.8e-11; whole sweep 246 s on 4 CPU threads |
 | Memory footprint, p = 6, N = 4097 | banded M, K and LU take 1.3 MB vs 134 MB dense |
 
+<p align="center"><img src="assets/card_longtime_stability.png" alt="Error after six wall transits for eleven closures" width="92%"></p>
+
+**Figure 1.** Closed-box acoustics at sixth order, N = 41, error after six wall transits. A rigid box conserves acoustic energy, so any growth comes from the wall closure. Closures with eigenvalues in the right half-plane (explicit, compact, DRP, filtered compact) blow up within one transit. The energy-stable classical and published closures stay bounded but stall between 1e-3 and 1e-1. BMF and BMG are both stable and high-order at the wall.
+
 <p align="center"><img src="assets/card_convergence_orders.png" alt="Measured convergence orders by family" width="92%"></p>
 
-**Figure 1.** Measured convergence order of the relative L² error on a wall-bounded heat cavity, grids N = 33 to 129. Dashed lines mark the formal order. The spline routes keep (and exceed) formal order at the wall; classical SBP closures lose about two orders.
+**Figure 2.** Measured convergence order of the relative L² error on a wall-bounded heat cavity, grids N = 33 to 129. Dashed lines mark the formal order. The spline routes keep (and exceed) formal order at the wall; classical SBP closures lose two to four orders.
 
 <p align="center"><img src="assets/card_cost_accuracy.png" alt="Error versus CPU time" width="92%"></p>
 
-**Figure 2.** Relative error against CPU time for a complete heat-cavity march (assembly included, median of five runs, each family at its own stable step). Below roughly 4e-3 error the splines are the only routes on the tested ladder.
-
-<p align="center"><img src="assets/paper_heat_cavity.png" alt="Heat cavity exact field and near-wall error" width="92%"></p>
-
-**Figure 3.** Sixth-order heat cavity at T = 2. Left: exact solution evolved from a high-wavenumber band (modes 26 to 30), 81 x 81 points. Right: absolute error along the first interior row above the wall. The SBP-SAT closure sits between 1e-4 and 1e-1; BMF and BMG stay between 1e-8 and 1e-5.
+**Figure 3.** Relative error against CPU time for a complete heat-cavity march (assembly included, median of five runs, each family at its own stable step). Below roughly 4e-3 error the splines are the only routes on the tested ladder.
 
 <p align="center"><img src="assets/paper_wake_flow.png" alt="BMG vorticity and velocity error for the Re = 40 wake" width="92%"></p>
 
@@ -112,7 +112,7 @@ energy-stable-sbp-closures/
 ├── lean/             Lean 4 proofs (Lake project)
 ├── paper/            manuscript status
 ├── assets/           README figures
-├── tools/            make_readme_assets.py, lab.mplstyle
+├── tools/            make_readme_assets.py, fonts/ (SIL OFL)
 ├── Makefile, pyproject.toml, uv.lock, LICENSE, CITATION.cff
 ```
 
