@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/hero.png" alt="Energy-stable SBP wall closures: eigenvalues of a standard explicit sixth-order closure leave the imaginary axis, while every eigenvalue of the B-spline SBP closure stays on it" width="100%">
+  <img src="assets/hero.png" alt="Energy-stable SBP wall closures. Eigenvalues of sixth-order advection on [0, 1] with inflow at x = 0, N = 41: every B-spline SBP (BMG) eigenvalue decays, 39 on a smooth arc and 2 much faster at rate 108; 12 of 40 eigenvalues of a non-SBP explicit closure with one-sided sixth-order rows grow, the fastest at rate 7.9." width="100%">
 </p>
 
 # energy-stable-sbp-closures
