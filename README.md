@@ -8,7 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-0F9D8A.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3D5A80.svg)](pyproject.toml)
 [![Paper](https://img.shields.io/badge/paper-in%20preparation-1B2A41.svg)](paper/README.md)
-[![Lean 4](https://img.shields.io/badge/Lean%204-76%20theorems%20machine--checked-8D99AE.svg)](https://github.com/bay-yearick-lab/energy-stable-sbp-closures/actions/workflows/lean.yml)
+[![Lean proofs](https://github.com/bay-yearick-lab/energy-stable-sbp-closures/actions/workflows/lean.yml/badge.svg)](https://github.com/bay-yearick-lab/energy-stable-sbp-closures/actions/workflows/lean.yml)
 
 Yong Yi Bay and Kathleen A. Yearick
 
@@ -78,7 +78,7 @@ A physical wall removes the mirror neighbour of every centred stencil, which is 
 
 **Sparse direct solvers.** M, K and their LU factors are banded with O(Np) storage. In d dimensions each operator application is d·N^(d−1) independent line solves. At p = 6, N = 4097 a banded mass solve takes 62 µs per line and a K application 21 µs, single thread.
 
-**Formal verification.** The finite, exactly computable parts of the construction (Greville nodes, the coefficient forms M and K, the coefficient-space Green identity, the degree-two transfer count) are proved in Lean 4 with Mathlib: 76 theorems, every proof complete (no `sorry` placeholders) and compiled in CI.
+**Formal verification.** 76 theorems are proved in [Lean 4](https://lean-lang.org/) with Mathlib, with no `sorry`, and CI rebuilds them on every change to `lean/`. They cover the finite, exactly computable parts of the construction: the clamped knots and Greville nodes, the coefficient forms M and K, the coefficient-space Green identity, and the degree-two wall-transfer count. For example, [`green_identity`](lean/BsplineBoundary/SBP38.lean#L209) states K + Kᵀ = Bᵀ B<sub>d</sub> B for cubic splines with eight coefficients, the identity behind the BMG summation-by-parts property. The analytic theorems of the paper are not formalized; [`lean/README.md`](lean/README.md) gives the scope statement by statement. To check the proofs yourself, run `lake exe cache get` and then `lake build` in `lean/`.
 
 ## Where things live
 
