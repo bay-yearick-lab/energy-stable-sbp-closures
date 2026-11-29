@@ -1,0 +1,39 @@
+name: lean
+
+on:
+  push:
+    branches: [main]
+    paths: ["lean/**", ".github/workflows/lean.yml"]
+  pull_request:
+    paths: ["lean/**", ".github/workflows/lean.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  proofs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install Lean toolchain and fetch the Mathlib cache
+        uses: leanprover/lean-action@v1
+        with:
+          lake-package-directory: lean
+          auto-config: false
+          build: false
+          use-mathlib-cache: true
+      - name: Build all proofs
+        shell: bash
+        working-directory: lean
+        run: lake build 2>&1 | tee build.log
+      - name: Fail on any sorry
+        shell: bash
+        working-directory: lean
+        run: |
+          if grep -q "declaration uses 'sorry'" build.log; then
+            grep "declaration uses 'sorry'" build.log
+            exit 1
+          fi
+          echo "theorems: $(grep -rhoE '^\s*(theorem|lemma)\s' BsplineBoundary BsplineBoundary.lean | wc -l), no sorry"

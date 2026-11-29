@@ -8,7 +8,7 @@
 [![License: MIT](https://img.shields.io/badge/license-MIT-0F9D8A.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-3D5A80.svg)](pyproject.toml)
 [![Paper](https://img.shields.io/badge/paper-in%20preparation-1B2A41.svg)](paper/README.md)
-[![Lean 4](https://img.shields.io/badge/Lean%204-76%20theorems%2C%20no%20sorry-8D99AE.svg)](lean/README.md)
+[![Lean 4](https://img.shields.io/badge/Lean%204-76%20theorems%20machine--checked-8D99AE.svg)](https://github.com/bay-yearick-lab/energy-stable-sbp-closures/actions/workflows/lean.yml)
 
 Yong Yi Bay and Kathleen A. Yearick
 
@@ -78,7 +78,7 @@ A physical wall removes the mirror neighbour of every centred stencil, which is 
 
 **Sparse direct solvers.** M, K and their LU factors are banded with O(Np) storage. In d dimensions each operator application is d·N^(d−1) independent line solves. At p = 6, N = 4097 a banded mass solve takes 62 µs per line and a K application 21 µs, single thread.
 
-**Formal verification.** The finite, exactly computable parts of the construction (Greville nodes, the coefficient forms M and K, the coefficient-space Green identity, the degree-two transfer count) are proved in Lean 4 with Mathlib: 76 theorems, no `sorry`.
+**Formal verification.** The finite, exactly computable parts of the construction (Greville nodes, the coefficient forms M and K, the coefficient-space Green identity, the degree-two transfer count) are proved in Lean 4 with Mathlib: 76 theorems, every proof complete (no `sorry` placeholders) and compiled in CI.
 
 ## Where things live
 
